@@ -1,8 +1,8 @@
 # Plan: FEAT-1 Require a receipt for expenses over $75.00
 
 Issue: #1
-Status: Draft
-Approved-by:
+Status: Approved
+Approved-by: @sadigopugmail
 Author-agent: Plan agent
 
 ## Goal
