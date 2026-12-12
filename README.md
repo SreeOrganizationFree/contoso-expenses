@@ -2,6 +2,8 @@
 
 A small Node.js service that validates expense claims and routes them to an approver. In the GH-600 labs a team of GitHub Copilot agents (planner, implementer, tester, reviewers, an orchestrator) extends it feature by feature, under the guardrails you configure.
 
+<img width="4032" height="1122" alt="image" src="https://github.com/user-attachments/assets/9d4d3825-71c9-4ad5-92ab-a1723e68dee7" />
+
 ## Labs
 
 Start with **[labs/00-setup.md](labs/00-setup.md)**, then follow the labs in order: [labs/README.md](labs/README.md).
