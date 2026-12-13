@@ -32,6 +32,25 @@ function readJson(req) {
   });
 }
 
+function csvValue(value) {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function expensesCsv(items) {
+  const rows = ['id,employee,date,category,amount,status,route'];
+  for (const item of items) {
+    const amount = item.amount.toLocaleString('en-US', {
+      useGrouping: false,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    rows.push([item.id, item.employee, item.date, item.category, amount, item.status, item.route]
+      .map(csvValue).join(','));
+  }
+  return `${rows.join('\n')}\n`;
+}
+
 function createApp({ store = createStore() } = {}) {
   async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
@@ -44,6 +63,10 @@ function createApp({ store = createStore() } = {}) {
     if (req.method === 'GET' && path === '/expenses') {
       const items = store.list();
       return send(res, 200, items);
+    }
+
+    if (req.method === 'GET' && path === '/expenses.csv') {
+      return send(res, 200, expensesCsv(store.list()), { 'content-type': 'text/csv; charset=utf-8' });
     }
 
     if (req.method === 'POST' && path === '/expenses') {
