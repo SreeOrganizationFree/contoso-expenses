@@ -1,0 +1,7 @@
+# Default owner for everything
+*                @<you>
+
+# Compliance-sensitive code and agent configuration
+/src/policy.js   @sadigopugmail
+/.github/        @sadigopugmail
+/config/         @sadigopugmail
