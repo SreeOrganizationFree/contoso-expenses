@@ -2,7 +2,7 @@
 
 const http = require('node:http');
 const { createAuditLog } = require('./audit');
-const { normalizeExpense, ValidationError } = require('./expenses');
+const { CATEGORIES, normalizeExpense, ValidationError } = require('./expenses');
 const { approvalRoute, statusForRoute } = require('./policy');
 const { createStore } = require('./store');
 
@@ -62,6 +62,23 @@ function createApp({ store = createStore(), auditLog = createAuditLog() } = {}) 
     }
 
     if (req.method === 'GET' && path === '/expenses') {
+      const categoryValues = url.searchParams.getAll('category');
+      if (categoryValues.length > 1) {
+        auditLog.record({
+          type: 'category_filter_rejected',
+          status: 'Duplicate',
+          categoryValues,
+          at: new Date().toISOString(),
+        });
+        return send(res, 400, { errors: ['Duplicate'] });
+      }
+      if (categoryValues.length === 1) {
+        const [category] = categoryValues;
+        if (!CATEGORIES.includes(category)) {
+          return send(res, 400, `unknown category: ${category}`);
+        }
+        return send(res, 200, store.list().filter((item) => item.category === category));
+      }
       const items = store.list();
       return send(res, 200, items);
     }

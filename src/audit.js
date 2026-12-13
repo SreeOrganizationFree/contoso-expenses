@@ -1,6 +1,7 @@
 'use strict';
 
 const fields = ['expenseId', 'route', 'decidedBy', 'at'];
+const rejectionFields = ['type', 'status', 'categoryValues', 'at'];
 
 function isIsoTimestamp(value) {
   if (typeof value !== 'string') return false;
@@ -26,26 +27,60 @@ function createAuditLog() {
         throw new TypeError('invalid audit entry');
       }
       const keys = Reflect.ownKeys(entry);
-      if (keys.length !== fields.length || keys.some((key) => !fields.includes(key))) {
+      const isExpenseEntry = keys.length === fields.length
+        && keys.every((key) => fields.includes(key));
+      const isRejectionEntry = keys.length === rejectionFields.length
+        && keys.every((key) => rejectionFields.includes(key));
+      if (!isExpenseEntry && !isRejectionEntry) {
         throw new TypeError('invalid audit entry');
       }
+      const expectedFields = isExpenseEntry ? fields : rejectionFields;
       const values = {};
-      for (const field of fields) {
+      for (const field of expectedFields) {
         const descriptor = Object.getOwnPropertyDescriptor(entry, field);
         if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) {
           throw new TypeError('invalid audit entry');
         }
         values[field] = descriptor.value;
       }
-      if (typeof values.expenseId !== 'string' || !values.expenseId.trim()
-          || !['auto', 'manager', 'finance'].includes(values.route)
-          || values.decidedBy !== 'policy-engine' || !isIsoTimestamp(values.at)) {
-        throw new TypeError('invalid audit entry');
+      if (isExpenseEntry) {
+        if (typeof values.expenseId !== 'string' || !values.expenseId.trim()
+            || !['auto', 'manager', 'finance'].includes(values.route)
+            || values.decidedBy !== 'policy-engine' || !isIsoTimestamp(values.at)) {
+          throw new TypeError('invalid audit entry');
+        }
+      } else {
+        const categoryValues = values.categoryValues;
+        if (values.type !== 'category_filter_rejected' || values.status !== 'Duplicate'
+            || !isIsoTimestamp(values.at) || !Array.isArray(categoryValues)
+            || categoryValues.length < 2) {
+          throw new TypeError('invalid audit entry');
+        }
+        const arrayKeys = Reflect.ownKeys(categoryValues);
+        if (arrayKeys.length !== categoryValues.length + 1
+            || arrayKeys.some((key) => key !== 'length'
+              && !(typeof key === 'string' && /^(0|[1-9]\d*)$/.test(key)
+                && Number(key) < categoryValues.length))) {
+          throw new TypeError('invalid audit entry');
+        }
+        const copiedValues = [];
+        for (let index = 0; index < categoryValues.length; index += 1) {
+          const descriptor = Object.getOwnPropertyDescriptor(categoryValues, String(index));
+          if (!descriptor || !descriptor.enumerable || !('value' in descriptor)
+              || typeof descriptor.value !== 'string') {
+            throw new TypeError('invalid audit entry');
+          }
+          copiedValues.push(descriptor.value);
+        }
+        values.categoryValues = copiedValues;
       }
       entries.push(values);
     },
     list() {
-      return entries.map((entry) => ({ ...entry }));
+      return entries.map((entry) => ({
+        ...entry,
+        ...(entry.categoryValues ? { categoryValues: [...entry.categoryValues] } : {}),
+      }));
     },
   };
 }
