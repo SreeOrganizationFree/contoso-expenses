@@ -1,5 +1,5 @@
 # Default owner for everything
-*                @<you>
+*               @sadigopugmail
 
 # Compliance-sensitive code and agent configuration
 /src/policy.js   @sadigopugmail
