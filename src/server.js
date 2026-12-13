@@ -63,7 +63,21 @@ function createApp({ store = createStore(), auditLog = createAuditLog() } = {}) 
 
     if (req.method === 'GET' && path === '/expenses') {
       const items = store.list();
-      return send(res, 200, items);
+      const readPageParameter = (name, fallback) => {
+        const values = url.searchParams.getAll(name);
+        if (values.length === 0) return fallback;
+        if (values.length !== 1 || !/^[0-9]+$/.test(values[0])) return null;
+        const value = Number(values[0]);
+        return Number.isSafeInteger(value) ? value : null;
+      };
+      const limit = readPageParameter('limit', 50);
+      const offset = readPageParameter('offset', 0);
+      if (limit === null || offset === null) {
+        return send(res, 400, { errors: ['limit and offset must be non-negative integers'] });
+      }
+
+      const page = items.slice(offset, offset + Math.min(limit, 100));
+      return send(res, 200, page, { 'x-total-count': String(items.length) });
     }
 
     if (req.method === 'GET' && path === '/expenses.csv') {
