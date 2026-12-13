@@ -5,7 +5,7 @@ Rules: one decision per row; Review-by is the expiry date; expired rows are igno
 
 | ID | Decision | Source | Decided | Review-by |
 | --- | --- | --- | --- | --- |
-| D-001 | Error texts in issue contracts are part of the public API and are copied exactly. | Issues #1-#6 | <today> | <today + 6 months> |
-| D-002 | No runtime dependencies; tests use node:test only. | docs/requirements.md | <today> | <today + 6 months> |
-| D-003 | All monetary thresholds are inclusive upper bounds (<=), and each one gets a boundary test. | BUG-7 root cause | <today> | <today + 6 months> |
-| D-004 | src/policy.js changes require an approved plan and a code-owner review. | CODEOWNERS, Lab 2 | <today> | <today + 6 months> |
+| D-001 | Error texts in issue contracts are part of the public API and are copied exactly. | Issues #1-#6 | 2026-12-13 | 2027-06-13 |
+| D-002 | No runtime dependencies; tests use node:test only. | docs/requirements.md | 2026-12-13 | 2027-06-13 |
+| D-003 | All monetary thresholds are inclusive upper bounds (<=), and each one gets a boundary test. | BUG-7 root cause | 2026-12-13 | 2027-06-13 |
+| D-004 | src/policy.js changes require an approved plan and a code-owner review. | CODEOWNERS, Lab 2 | 2026-12-13 | 2027-06-13 |
