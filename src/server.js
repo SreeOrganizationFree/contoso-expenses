@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const { createAuditLog } = require('./audit');
 const { normalizeExpense, ValidationError } = require('./expenses');
 const { approvalRoute, statusForRoute } = require('./policy');
 const { createStore } = require('./store');
@@ -51,7 +52,7 @@ function expensesCsv(items) {
   return `${rows.join('\n')}\n`;
 }
 
-function createApp({ store = createStore() } = {}) {
+function createApp({ store = createStore(), auditLog = createAuditLog() } = {}) {
   async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const path = url.pathname;
@@ -69,6 +70,10 @@ function createApp({ store = createStore() } = {}) {
       return send(res, 200, expensesCsv(store.list()), { 'content-type': 'text/csv; charset=utf-8' });
     }
 
+    if (req.method === 'GET' && path === '/audit') {
+      return send(res, 200, auditLog.list().reverse());
+    }
+
     if (req.method === 'POST' && path === '/expenses') {
       let body;
       try {
@@ -80,6 +85,12 @@ function createApp({ store = createStore() } = {}) {
         const expense = normalizeExpense(body);
         const route = approvalRoute(expense);
         const record = store.add({ ...expense, route, status: statusForRoute(route) });
+        auditLog.record({
+          expenseId: record.id,
+          route,
+          decidedBy: 'policy-engine',
+          at: new Date().toISOString(),
+        });
         return send(res, 201, record);
       } catch (err) {
         if (err instanceof ValidationError) return send(res, 400, { errors: err.errors });
@@ -102,7 +113,7 @@ function createApp({ store = createStore() } = {}) {
       send(res, 500, { errors: ['internal error'] });
     });
   });
-  return { server, store };
+  return { server, store, auditLog };
 }
 
 if (require.main === module) {
