@@ -12,5 +12,8 @@
     "test": "node --test \"test/**/*.test.js\"",
     "eval": "node scripts/eval-agent.js",
     "check-plan": "node scripts/check-plan.js"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0"
   }
 }
