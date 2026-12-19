@@ -8,7 +8,7 @@ on:
       - "docs/**"
       - "**/*.md"
 
-# Least privilege: read-only token by default; no job needs more.
+# Least privilege: read-only token by default; no job needs more 
 permissions:
   contents: read
 
