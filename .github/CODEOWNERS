@@ -1,7 +1,11 @@
-# Default owner for everything
-*               @sadigopugmail
+# No default owner: docs and tests need a normal review, not a code-owner review.
 
-# Compliance-sensitive code and agent configuration
-/src/policy.js   @sadigopugmail
-/.github/        @sadigopugmail
-/config/         @sadigopugmail
+# Compliance-sensitive code
+/src/policy.js            @sadigopugmail
+
+# Agent configuration, guardrails and automation (agents must not change these alone)
+/.github/                 @sadigopugmail
+/config/                  @sadigopugmail
+
+# Plan approvals are a human decision
+/docs/plans/              @sadigopugmail
