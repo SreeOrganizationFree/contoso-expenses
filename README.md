@@ -23,6 +23,60 @@ curl -s -X POST localhost:3000/expenses -H 'content-type: application/json' \
   -d '{"employee":"ana","amount":42.5,"category":"travel","date":"2026-01-10"}'
 ```
 
+## API
+
+| Method and route | Body or query parameters | Response |
+| --- | --- | --- |
+| `GET /health` | None | `200` with `{"status":"ok"}`. |
+| `GET /expenses` | Optional `category`, `limit`, and `offset` query parameters; see below. | `200` with an array of expenses. Unfiltered responses include the `x-total-count` header. |
+| `GET /expenses.csv` | None | `200` with all expenses as CSV, with columns `id,employee,date,category,amount,status,route`. |
+| `GET /expenses/:id` | `id` is a path parameter containing word characters or hyphens; no body or query parameters. | `200` with the expense, or `404` with `{"errors":["not found"]}`. |
+| `POST /expenses` | JSON body described below; no query parameters. | `201` with the created expense, or `400` with an `errors` array. |
+| `GET /audit` | None | `200` with audit entries, newest first. |
+
+For `GET /expenses`, `category` may occur once and must be `travel`, `meals`,
+`lodging`, `supplies`, or `software`. A valid category returns all matching
+expenses without pagination or `x-total-count`; `limit` and `offset` are ignored
+when `category` is present. A repeated `category` returns `400` with
+`{"errors":["Duplicate"]}`. An unknown category returns `400` as plain text:
+`unknown category: <category>`, with the supplied value in place of `<category>`.
+
+Without `category`, `limit` and `offset` must each occur at most once and contain
+only digits representing a safe integer. They default to `50` and `0`; `limit`
+is capped at `100`. Invalid values return `400` with
+`{"errors":["limit and offset must be non-negative integers"]}`.
+
+The `POST /expenses` body accepts:
+
+- `employee`: required non-empty string, trimmed before storage.
+- `amount`: required positive number with at most two decimal places.
+- `category`: required; one of `travel`, `meals`, `lodging`, `supplies`, or `software`.
+- `date`: required valid `YYYY-MM-DD` date, not in the future.
+- `description`: optional string of at most 200 characters.
+- `receiptId`: required as a non-empty string when `amount` is over `75.00`.
+- `justification`: required as a string of at least 10 characters after trimming
+  when `category` is `meals` and `amount` is over `60.00`.
+
+The server returns the following exact validation error texts in the `errors`
+array; multiple errors may be returned together:
+
+- `body must be a JSON object`
+- `employee is required`
+- `amount must be a positive number`
+- `amount must have at most 2 decimal places`
+- `receiptId is required for expenses over 75.00`
+- `justification is required for meals over 60.00`
+- `category must be one of: travel, meals, lodging, supplies, software`
+- `date must be an ISO date (YYYY-MM-DD)`
+- `date cannot be in the future`
+- `description must be a string of at most 200 characters`
+
+Malformed JSON returns `invalid JSON`, and a request body over 1,000,000
+JavaScript string code units returns `payload too large`, each in a `400`
+`errors` array. Unknown routes or unsupported methods return `404` with
+`{"errors":["not found"]}`. Unexpected server errors return `500` with
+`{"errors":["internal error"]}`.
+
 ## Lab tooling
 
 | Command | Used in | What it does |
